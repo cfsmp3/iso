@@ -1,0 +1,26 @@
+#!/usr/bin/python3
+"""Build a hybrid BIOS/UEFI live ISO that carries the minimal Regolith image.
+
+    regolith-make-iso --image TAR --sources FILE --output ISO
+
+TAR is an archive written by regolith-minimal-rootfs build. FILE is a
+deb822 sources file with the same rules as regolith-minimal-rootfs: its
+archives, verified with their Signed-By keyrings, are the only package
+source, here for live-boot and what it depends on. The ISO boots as a CD
+or a USB stick on BIOS and UEFI machines into a live system made of the
+image plus live-boot, with regolith-install on its PATH, and carries the
+image itself as /regolith/rootfs.tar.zst. ISO is replaced only once it is
+complete; on any error it is left as it was. No root rights and no
+network are needed.
+"""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "installer"))
+
+from regolith_media import common, liveiso  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(common.entry_point("regolith-make-iso", liveiso.main, sys.argv[1:]))

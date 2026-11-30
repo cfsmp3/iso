@@ -1,0 +1,25 @@
+#!/usr/bin/python3
+"""Install the minimal Regolith image onto a disk.
+
+    regolith-install --image TAR --answers FILE --target DISK
+
+TAR is an archive written by regolith-minimal-rootfs build. FILE is the
+JSON answers file (hostname, user, keyboard, timezone, session). DISK is
+a whole disk, either a block device or a regular file used as a disk
+image; its current size is the disk size and everything on it is
+replaced by a GPT disk with an EFI system partition and an ext4 root
+that boots on UEFI machines. Nothing is written until the answers, the
+image and the disk size have been checked and both filesystems are
+built. A regular-file target needs no root rights and no network.
+"""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "installer"))
+
+from regolith_media import common, install  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(common.entry_point("regolith-install", install.main, sys.argv[1:]))
